@@ -1,21 +1,60 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { fetchDesserts, isAbortError } from '../api/bakeryApi';
 import { DessertCard } from '../components/DessertCard';
-import {
-  INITIAL_DESSERTS,
-  type Dessert,
-  type DessertCategory,
-  type DessertOption,
-} from '../data/desserts';
+import type { Dessert, DessertCategory, DessertOption } from '../data/desserts';
 
 interface CatalogPageProps {
   onSelectOption: (dessert: Dessert, option: DessertOption) => void;
 }
 
 export function CatalogPage({ onSelectOption }: CatalogPageProps) {
+  const [desserts, setDesserts] = useState<Dessert[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | DessertCategory>('all');
 
-  const filteredDesserts = INITIAL_DESSERTS.filter((item) => {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetchDesserts(controller.signal)
+      .then((data) => {
+        setDesserts(data);
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (isAbortError(err)) {
+          return;
+        }
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Сталася помилка під час завантаження каталогу.';
+        setError(message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [retryKey]);
+
+  function handleRetry() {
+    setIsLoading(true);
+    setError(null);
+    setRetryKey((prev) => prev + 1);
+  }
+
+  function handleResetFilters() {
+    setSearch('');
+    setCategory('all');
+  }
+
+  const filteredDesserts = desserts.filter((item) => {
     const matchesCategory = category === 'all' || item.category === category;
     const query = search.trim().toLowerCase();
     const matchesSearch =
@@ -58,15 +97,60 @@ export function CatalogPage({ onSelectOption }: CatalogPageProps) {
         </form>
       </section>
 
-      <section className="grid" aria-label="Каталог виробів">
-        {filteredDesserts.map((dessert) => (
-          <DessertCard
-            key={dessert.id}
-            dessert={dessert}
-            onSelectOption={onSelectOption}
-          />
-        ))}
-      </section>
+      {isLoading && (
+        <div className="state-box" role="status" aria-live="polite">
+          <div className="loading-row">
+            <span className="spinner" aria-hidden="true" />
+            <span>Завантажуємо різдвяний каталог...</span>
+          </div>
+        </div>
+      )}
+
+      {!isLoading && error && (
+        <div className="state-box state-box-error" role="alert">
+          <p style={{ margin: 0, fontWeight: 600 }}>{error}</p>
+          <button type="button" className="btn" onClick={handleRetry}>
+            Спробувати ще раз
+          </button>
+        </div>
+      )}
+
+      {!isLoading && !error && desserts.length === 0 && (
+        <div className="state-box">
+          <p style={{ margin: 0 }}>Каталог тимчасово порожній.</p>
+          <button type="button" className="btn-secondary" onClick={handleRetry}>
+            Оновити каталог
+          </button>
+        </div>
+      )}
+
+      {!isLoading &&
+        !error &&
+        desserts.length > 0 &&
+        filteredDesserts.length === 0 && (
+          <div className="state-box">
+            <p style={{ margin: 0 }}>За вашим запитом солодощів не знайдено.</p>
+            <button
+              type="button"
+              className="btn-secondary"
+              onClick={handleResetFilters}
+            >
+              Скинути фільтри
+            </button>
+          </div>
+        )}
+
+      {!isLoading && !error && filteredDesserts.length > 0 && (
+        <section className="grid" aria-label="Каталог виробів">
+          {filteredDesserts.map((dessert) => (
+            <DessertCard
+              key={dessert.id}
+              dessert={dessert}
+              onSelectOption={onSelectOption}
+            />
+          ))}
+        </section>
+      )}
     </main>
   );
 }

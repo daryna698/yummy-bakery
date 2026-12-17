@@ -1,10 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import {
-  INITIAL_DESSERTS,
-  type Dessert,
-  type DessertOption,
-} from '../data/desserts';
+import { fetchDessertById, isAbortError } from '../api/bakeryApi';
+import type { Dessert, DessertOption } from '../data/desserts';
 
 interface DessertDetailsPageProps {
   onSelectOption: (dessert: Dessert, option: DessertOption) => void;
@@ -14,17 +11,104 @@ export function DessertDetailsPage({
   onSelectOption,
 }: DessertDetailsPageProps) {
   const { id } = useParams<{ id: string }>();
-  const dessert = INITIAL_DESSERTS.find((item) => item.id === id);
-  const [selectedOptionId, setSelectedOptionId] = useState(
-    dessert?.options[0]?.id ?? ''
+
+  return (
+    <DessertDetailsView
+      key={id ?? 'missing'}
+      id={id}
+      onSelectOption={onSelectOption}
+    />
   );
+}
+
+interface DessertDetailsViewProps extends DessertDetailsPageProps {
+  id: string | undefined;
+}
+
+function DessertDetailsView({ id, onSelectOption }: DessertDetailsViewProps) {
+  const [dessert, setDessert] = useState<Dessert | null>(null);
+  const [isLoading, setIsLoading] = useState(Boolean(id));
+  const [error, setError] = useState<string | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  const [selectedOptionId, setSelectedOptionId] = useState('');
+
+  useEffect(() => {
+    if (!id) {
+      return;
+    }
+
+    const controller = new AbortController();
+
+    fetchDessertById(id, controller.signal)
+      .then((data) => {
+        setDessert(data);
+        setSelectedOptionId(data?.options[0]?.id ?? '');
+        setError(null);
+      })
+      .catch((err: unknown) => {
+        if (isAbortError(err)) {
+          return;
+        }
+        const message =
+          err instanceof Error
+            ? err.message
+            : 'Сталася помилка під час завантаження виробу.';
+        setError(message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [id, retryKey]);
+
+  function handleRetry() {
+    setIsLoading(true);
+    setError(null);
+    setRetryKey((prev) => prev + 1);
+  }
+
+  if (isLoading) {
+    return (
+      <main className="container" style={{ marginTop: '24px' }}>
+        <div className="state-box" role="status" aria-live="polite">
+          <div className="loading-row">
+            <span className="spinner" aria-hidden="true" />
+            <span>Завантажуємо інформацію про виріб...</span>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  if (error) {
+    return (
+      <main className="container" style={{ marginTop: '24px' }}>
+        <div className="state-box state-box-error" role="alert">
+          <p style={{ margin: 0, fontWeight: 600 }}>{error}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+            <button type="button" className="btn" onClick={handleRetry}>
+              Спробувати ще раз
+            </button>
+            <Link to="/" className="btn-secondary">
+              Повернутися до каталогу
+            </Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   if (!dessert) {
     return (
       <main className="container" style={{ marginTop: '32px' }}>
-        <div className="card">
-          <h2>Виріб не знайдено</h2>
-          <p>Схоже, такого десерту немає в різдвяному каталозі.</p>
+        <div className="state-box">
+          <h2 style={{ margin: 0 }}>Виріб не знайдено</h2>
+          <p style={{ margin: 0 }}>
+            Схоже, такого десерту немає в різдвяному каталозі.
+          </p>
           <Link to="/" className="btn-secondary">
             Повернутися до каталогу
           </Link>

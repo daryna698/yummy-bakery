@@ -8,6 +8,7 @@ export interface DessertOption {
 
 export interface Dessert {
   id: string;
+  externalId?: number;
   title: string;
   category: DessertCategory;
   description: string;
