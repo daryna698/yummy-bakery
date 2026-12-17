@@ -6,9 +6,10 @@ import { isAbortError, submitBooking } from '../api/bakeryApi';
 import { BookingForm } from '../components/order/BookingForm';
 import { BookingNotification } from '../components/order/BookingNotification';
 import { ConfirmedBookingsList } from '../components/order/ConfirmedBookingsList';
+import { OrderConditions } from '../components/order/OrderConditions';
 import { OrderSummary } from '../components/order/OrderSummary';
 import { StatusBanner } from '../components/ui/StatusBanner';
-import { MAX_ORDERS_PER_DAY } from '../data/booking';
+import { MAX_ORDERS_PER_DAY, PICKUP_LOCATION } from '../data/booking';
 import { useDateAvailability } from '../hooks/useDateAvailability';
 import { useOrder } from '../hooks/useOrder';
 import {
@@ -36,13 +37,18 @@ export function OrderPage() {
     defaultValues: {
       customerName: '',
       phone: '',
+      deliveryMethod: 'pickup',
       district: '',
       pickupDate: '',
+      pickupSlot: '10:00-12:00',
+      paymentType: 'deposit',
       comment: '',
     },
   });
 
   const watchedDate = useWatch({ control, name: 'pickupDate' }) ?? '';
+  const watchedDelivery =
+    useWatch({ control, name: 'deliveryMethod' }) ?? 'pickup';
   const availability = useDateAvailability(watchedDate);
 
   useEffect(() => {
@@ -87,8 +93,14 @@ export function OrderPage() {
         {
           customerName: values.customerName,
           phone: values.phone,
-          district: values.district,
+          deliveryMethod: values.deliveryMethod,
+          district:
+            values.deliveryMethod === 'pickup'
+              ? PICKUP_LOCATION
+              : values.district,
           pickupDate: values.pickupDate,
+          pickupSlot: values.pickupSlot,
+          paymentType: values.paymentType,
           comment: values.comment,
           items,
           totalPrice,
@@ -117,47 +129,52 @@ export function OrderPage() {
 
   return (
     <main className="container page-section">
-      <h2>Оформлення різдвяного замовлення</h2>
+      <h2>Оформлення замовлення</h2>
 
-      {notification && (
-        <BookingNotification
-          notification={notification}
-          onPickDate={handlePickSuggestedDate}
-        />
-      )}
+      <OrderConditions />
 
-      {items.length === 0 ? (
-        <StatusBanner
-          className="details-card"
-          message={
-            notification?.type === 'confirmed'
-              ? 'Кошик очищено. Ви можете обрати додаткові солодощі з каталогу.'
-              : 'Ви ще не обрали жодного пляцка чи набору.'
-          }
-        >
-          <Link to="/" className="btn-secondary">
-            Перейти до каталогу
-          </Link>
-        </StatusBanner>
-      ) : (
-        <div className="order-layout">
-          <OrderSummary
-            items={items}
-            totalPrice={totalPrice}
-            onRemoveItem={removeItem}
+      <div className="order-section-wrapper">
+        {notification && (
+          <BookingNotification
+            notification={notification}
+            onPickDate={handlePickSuggestedDate}
           />
-          <BookingForm
-            register={register}
-            errors={errors}
-            isSubmitting={isSubmitting}
-            availability={availability}
-            busyDates={busyDates}
-            totalPrice={totalPrice}
-            onSubmit={handleFormSubmit}
-            onPickSuggestedDate={handlePickSuggestedDate}
-          />
-        </div>
-      )}
+        )}
+
+        {items.length === 0 ? (
+          <StatusBanner
+            className="details-card"
+            message={
+              notification?.type === 'confirmed'
+                ? 'Кошик очищено. Ви можете обрати додаткові солодощі з каталогу.'
+                : 'Ви ще не обрали жодного пляцка чи набору.'
+            }
+          >
+            <Link to="/" className="btn-secondary">
+              Перейти до каталогу
+            </Link>
+          </StatusBanner>
+        ) : (
+          <div className="order-layout">
+            <OrderSummary
+              items={items}
+              totalPrice={totalPrice}
+              onRemoveItem={removeItem}
+            />
+            <BookingForm
+              register={register}
+              errors={errors}
+              isSubmitting={isSubmitting}
+              availability={availability}
+              deliveryMethod={watchedDelivery}
+              busyDates={busyDates}
+              totalPrice={totalPrice}
+              onSubmit={handleFormSubmit}
+              onPickSuggestedDate={handlePickSuggestedDate}
+            />
+          </div>
+        )}
+      </div>
 
       {bookings.length > 0 && <ConfirmedBookingsList bookings={bookings} />}
     </main>

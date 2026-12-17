@@ -1,24 +1,21 @@
-import { StatusBanner } from '../components/ui/StatusBanner';
-import { BAKERY_INSTAGRAM } from '../data/desserts';
+import { ReviewForm } from '../components/reviews/ReviewForm';
+import { ReviewList } from '../components/reviews/ReviewList';
+import { useOrder } from '../hooks/useOrder';
 
 export function ReviewsPage() {
+  const { reviews } = useOrder();
+
   return (
     <main className="container page-section">
-      <h2>Відгуки клієнтів Yummy Bakery</h2>
+      <h2 className="page-title">Відгуки клієнтів Yummy Bakery</h2>
+      <p className="page-subtitle">
+        Реальні повідомлення наших замовників і можливість залишити свій відгук
+      </p>
 
-      <StatusBanner
-        className="empty-card"
-        message="Поки що на сайті немає опублікованих відгуків — живі фото та враження наших замовників зі Львова ми регулярно зберігаємо в актуальних сторіз в Instagram."
-      >
-        <a
-          href={BAKERY_INSTAGRAM}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-link"
-        >
-          Переглянути відгуки в Instagram
-        </a>
-      </StatusBanner>
+      <div className="reviews-layout">
+        <ReviewList reviews={reviews} />
+        <ReviewForm />
+      </div>
     </main>
   );
 }

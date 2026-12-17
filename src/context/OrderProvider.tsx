@@ -1,7 +1,9 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { INITIAL_BOOKED_DATES } from '../data/booking';
+import { INITIAL_REVIEWS } from '../data/reviews';
 import type { Dessert, DessertOption } from '../data/desserts';
 import type { BookingRecord, OrderAction, OrderState } from '../types/order';
+import type { Review } from '../types/review';
 import { OrderContext } from './orderContext';
 
 const STORAGE_KEY = 'yummy_bakery_order_state';
@@ -11,6 +13,7 @@ function loadInitialState(): OrderState {
     items: [],
     bookings: [],
     bookedDates: { ...INITIAL_BOOKED_DATES },
+    reviews: INITIAL_REVIEWS,
   };
 
   try {
@@ -20,13 +23,39 @@ function loadInitialState(): OrderState {
     }
 
     const parsed = JSON.parse(saved) as Partial<OrderState>;
+    const normalizedBookings: BookingRecord[] = Array.isArray(parsed.bookings)
+      ? parsed.bookings.map((raw) => {
+          const booking = raw as Omit<
+            BookingRecord,
+            'deliveryMethod' | 'pickupSlot' | 'paymentType'
+          > &
+            Partial<
+              Pick<
+                BookingRecord,
+                'deliveryMethod' | 'pickupSlot' | 'paymentType'
+              >
+            >;
+
+          return {
+            ...booking,
+            deliveryMethod: booking.deliveryMethod ?? 'pickup',
+            pickupSlot: booking.pickupSlot ?? '10:00-12:00',
+            paymentType: booking.paymentType ?? 'deposit',
+          };
+        })
+      : [];
+
     return {
       items: Array.isArray(parsed.items) ? parsed.items : [],
-      bookings: Array.isArray(parsed.bookings) ? parsed.bookings : [],
+      bookings: normalizedBookings,
       bookedDates: {
         ...INITIAL_BOOKED_DATES,
         ...(parsed.bookedDates ?? {}),
       },
+      reviews:
+        Array.isArray(parsed.reviews) && parsed.reviews.length > 0
+          ? parsed.reviews
+          : INITIAL_REVIEWS,
     };
   } catch {
     return fallback;
@@ -50,6 +79,7 @@ function orderReducer(state: OrderState, action: OrderAction): OrderState {
     case 'CONFIRM_BOOKING': {
       const date = action.payload.pickupDate;
       return {
+        ...state,
         items: [],
         bookings: [action.payload, ...state.bookings],
         bookedDates: {
@@ -58,6 +88,12 @@ function orderReducer(state: OrderState, action: OrderAction): OrderState {
         },
       };
     }
+
+    case 'ADD_REVIEW':
+      return {
+        ...state,
+        reviews: [action.payload, ...state.reviews],
+      };
   }
 }
 
@@ -101,15 +137,21 @@ export function OrderProvider({ children }: OrderProviderProps) {
     dispatch({ type: 'CONFIRM_BOOKING', payload: booking });
   }
 
+  function addReview(review: Review) {
+    dispatch({ type: 'ADD_REVIEW', payload: review });
+  }
+
   return (
     <OrderContext.Provider
       value={{
         items: state.items,
         bookings: state.bookings,
         bookedDates: state.bookedDates,
+        reviews: state.reviews,
         addItem,
         removeItem,
         confirmBooking,
+        addReview,
       }}
     >
       {children}

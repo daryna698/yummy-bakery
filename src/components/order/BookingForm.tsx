@@ -1,9 +1,16 @@
 import type { FormEventHandler } from 'react';
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { formatDisplayDate, getTodayIso } from '../../data/booking';
+import {
+  DELIVERY_OPTIONS,
+  formatDisplayDate,
+  getTodayIso,
+  PAYMENT_OPTIONS,
+  PICKUP_LOCATION,
+  PICKUP_SLOTS,
+} from '../../data/booking';
 import { BAKERY_PHONE } from '../../data/desserts';
 import type { BookingFormValues } from '../../schemas/bookingSchema';
-import type { DateAvailability } from '../../types/order';
+import type { DateAvailability, DeliveryMethod } from '../../types/order';
 import { FormField } from '../ui/FormField';
 
 interface BookingFormProps {
@@ -11,6 +18,7 @@ interface BookingFormProps {
   errors: FieldErrors<BookingFormValues>;
   isSubmitting: boolean;
   availability: DateAvailability;
+  deliveryMethod: DeliveryMethod;
   busyDates: string[];
   totalPrice: number;
   onSubmit: FormEventHandler<HTMLFormElement>;
@@ -22,6 +30,7 @@ export function BookingForm({
   errors,
   isSubmitting,
   availability,
+  deliveryMethod,
   busyDates,
   totalPrice,
   onSubmit,
@@ -43,13 +52,13 @@ export function BookingForm({
 
   return (
     <section className="card" aria-label="Дані для бронювання">
-      <h3 className="section-title">Бронювання дати у Львові</h3>
+      <h3 className="section-title">Бронювання дати</h3>
 
       {busyDates.length > 0 && (
         <p className="field-hint">
           Заповнені дати зараз:{' '}
-          <strong>{busyDates.map(formatDisplayDate).join(', ')}</strong>. Для
-          узгодження термінових замовлень телефонуйте:{' '}
+          <strong>{busyDates.map(formatDisplayDate).join(', ')}</strong>. Якщо
+          маєте питання — пишіть у Telegram / Viber на{' '}
           <strong>{BAKERY_PHONE}</strong>.
         </p>
       )}
@@ -76,7 +85,7 @@ export function BookingForm({
 
         <FormField
           id="phone"
-          label="Номер телефону"
+          label="Номер телефону (для Telegram / Viber)"
           error={errors.phone?.message}
         >
           <input
@@ -86,26 +95,49 @@ export function BookingForm({
             className={`field-input ${errors.phone ? 'field-input-error' : ''}`}
             aria-invalid={Boolean(errors.phone)}
             aria-describedby={errors.phone ? 'phone-error' : undefined}
-            placeholder="+380 67 000-00-00"
+            placeholder="+380 68 000-00-00"
             {...register('phone')}
           />
         </FormField>
 
-        <FormField
-          id="district"
-          label="Район Львова або самовивіз"
-          error={errors.district?.message}
-        >
-          <input
+        <fieldset className="radio-group">
+          <legend className="radio-legend">Спосіб отримання</legend>
+          <div className="radio-options">
+            {DELIVERY_OPTIONS.map((option) => (
+              <label key={option.value} className="radio-option">
+                <input
+                  type="radio"
+                  value={option.value}
+                  {...register('deliveryMethod')}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+          {deliveryMethod === 'pickup' && (
+            <p className="field-hint">
+              Самовивіз здійснюється за адресою: {PICKUP_LOCATION}.
+            </p>
+          )}
+        </fieldset>
+
+        {deliveryMethod === 'taxi' && (
+          <FormField
             id="district"
-            type="text"
-            className={`field-input ${errors.district ? 'field-input-error' : ''}`}
-            aria-invalid={Boolean(errors.district)}
-            aria-describedby={errors.district ? 'district-error' : undefined}
-            placeholder="Наприклад, Сихів або самовивіз із центру"
-            {...register('district')}
-          />
-        </FormField>
+            label="Адреса або район Львова для таксі"
+            error={errors.district?.message}
+          >
+            <input
+              id="district"
+              type="text"
+              className={`field-input ${errors.district ? 'field-input-error' : ''}`}
+              aria-invalid={Boolean(errors.district)}
+              aria-describedby={errors.district ? 'district-error' : undefined}
+              placeholder="Наприклад, вул. Шевченка або Сихів"
+              {...register('district')}
+            />
+          </FormField>
+        )}
 
         <FormField
           id="pickupDate"
@@ -141,9 +173,41 @@ export function BookingForm({
             </div>
           )}
 
+        <fieldset className="radio-group">
+          <legend className="radio-legend">Зручний час видачі</legend>
+          <div className="radio-options">
+            {PICKUP_SLOTS.map((slot) => (
+              <label key={slot.value} className="radio-option">
+                <input
+                  type="radio"
+                  value={slot.value}
+                  {...register('pickupSlot')}
+                />
+                <span>{slot.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset className="radio-group">
+          <legend className="radio-legend">Оплата</legend>
+          <div className="radio-options">
+            {PAYMENT_OPTIONS.map((option) => (
+              <label key={option.value} className="radio-option">
+                <input
+                  type="radio"
+                  value={option.value}
+                  {...register('paymentType')}
+                />
+                <span>{option.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <FormField
           id="comment"
-          label="Коментар або бажані смаки (необов’язково)"
+          label="Декор, бажані смаки або коментар (необов’язково)"
           error={errors.comment?.message}
         >
           <textarea
@@ -152,7 +216,7 @@ export function BookingForm({
             className={`field-input ${errors.comment ? 'field-input-error' : ''}`}
             aria-invalid={Boolean(errors.comment)}
             aria-describedby={errors.comment ? 'comment-error' : undefined}
-            placeholder="Наприклад, для набору «Картопля» обрати фісташку й чорний ліс"
+            placeholder="Наприклад, смаки для набору «Картопля» або побажання до декору"
             {...register('comment')}
           />
         </FormField>

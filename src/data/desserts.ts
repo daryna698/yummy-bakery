@@ -18,7 +18,10 @@ export interface Dessert {
   photoInProgress?: boolean;
 }
 
-export const BAKERY_PHONE = '+380 (67) 482-19-35';
+export const BAKERY_PHONE = '+380 (68) 316-51-94';
+export const BAKERY_PHONE_RAW = '+380683165194';
+export const BAKERY_TELEGRAM = 'https://t.me/+380683165194';
+export const BAKERY_VIBER = 'viber://chat?number=%2B380683165194';
 export const BAKERY_INSTAGRAM =
   'https://www.instagram.com/yummy_bakery_._?gwpx=cmZsdmtzbXFuMTV3';
 

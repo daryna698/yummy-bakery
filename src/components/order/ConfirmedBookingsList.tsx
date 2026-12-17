@@ -1,4 +1,9 @@
-import { formatDisplayDate } from '../../data/booking';
+import {
+  formatDisplayDate,
+  getDeliveryLabel,
+  getPaymentLabel,
+  getPickupSlotLabel,
+} from '../../data/booking';
 import type { BookingRecord } from '../../types/order';
 
 interface ConfirmedBookingsListProps {
@@ -19,10 +24,13 @@ export function ConfirmedBookingsList({
           <li key={booking.id} className="order-item">
             <div>
               <strong>{booking.id}</strong> —{' '}
-              {formatDisplayDate(booking.pickupDate)} ({booking.district})
+              {formatDisplayDate(booking.pickupDate)} (
+              {getPickupSlotLabel(booking.pickupSlot)})
               <div className="field-hint">
-                {booking.customerName}, {booking.items.length} поз. на{' '}
-                {booking.totalPrice} грн
+                {booking.customerName} •{' '}
+                {getDeliveryLabel(booking.deliveryMethod)} ({booking.district})
+                • {getPaymentLabel(booking.paymentType)} •{' '}
+                {booking.items.length} поз. на {booking.totalPrice} грн
               </div>
             </div>
             <span className="badge">Підтверджено</span>

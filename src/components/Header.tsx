@@ -1,5 +1,9 @@
 import { Link, NavLink } from 'react-router';
-import { BAKERY_INSTAGRAM, BAKERY_PHONE } from '../data/desserts';
+import {
+  BAKERY_INSTAGRAM,
+  BAKERY_PHONE,
+  BAKERY_TELEGRAM,
+} from '../data/desserts';
 import { useOrder } from '../hooks/useOrder';
 import { BakeryLogo } from './ui/BakeryLogo';
 
@@ -31,10 +35,12 @@ export function Header() {
 
         <div className="header-actions">
           <a
-            href={`tel:${BAKERY_PHONE.replace(/[^+\d]/g, '')}`}
+            href={BAKERY_TELEGRAM}
+            target="_blank"
+            rel="noreferrer"
             className="header-phone"
           >
-            {BAKERY_PHONE}
+            TG / Viber: {BAKERY_PHONE}
           </a>
           <a
             href={BAKERY_INSTAGRAM}

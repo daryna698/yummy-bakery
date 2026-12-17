@@ -1,6 +1,15 @@
 import { Link } from 'react-router';
-import { formatDisplayDate } from '../../data/booking';
-import { BAKERY_PHONE } from '../../data/desserts';
+import {
+  formatDisplayDate,
+  getDeliveryLabel,
+  getPaymentLabel,
+  getPickupSlotLabel,
+} from '../../data/booking';
+import {
+  BAKERY_PHONE,
+  BAKERY_TELEGRAM,
+  BAKERY_VIBER,
+} from '../../data/desserts';
 import type { BookingNotificationState } from '../../types/order';
 import { StatusBanner } from '../ui/StatusBanner';
 
@@ -14,29 +23,43 @@ export function BookingNotification({
   onPickDate,
 }: BookingNotificationProps) {
   if (notification.type === 'confirmed') {
+    const { booking } = notification;
     return (
       <StatusBanner
         variant="success"
-        title={`Замовлення підтверджено! № ${notification.booking.id}`}
+        title={`Заявку підтверджено! № ${booking.id}`}
       >
         <p className="banner-text">
-          Дату{' '}
-          <strong>{formatDisplayDate(notification.booking.pickupDate)}</strong>{' '}
-          заброньовано для <strong>{notification.booking.customerName}</strong>{' '}
-          на суму <strong>{notification.booking.totalPrice} грн</strong>.
+          Дату <strong>{formatDisplayDate(booking.pickupDate)}</strong> (
+          {getPickupSlotLabel(booking.pickupSlot)}) заброньовано для{' '}
+          <strong>{booking.customerName}</strong> на суму{' '}
+          <strong>{booking.totalPrice} грн</strong>.
         </p>
         <p className="banner-text">
-          Для узгодження деталей та часу видачі у Львові телефонуйте:{' '}
-          <a
-            href={`tel:${BAKERY_PHONE.replace(/[^+\d]/g, '')}`}
-            className="link-inline"
-          >
-            {BAKERY_PHONE}
-          </a>
+          {getDeliveryLabel(booking.deliveryMethod)} ({booking.district}) •
+          Оплата: <strong>{getPaymentLabel(booking.paymentType)}</strong>.
         </p>
-        <Link to="/" className="btn-secondary">
-          Повернутися до каталогу
-        </Link>
+        <p className="banner-text">
+          Для узгодження декору та внесення завдатку напишіть у{' '}
+          <strong>Telegram або Viber</strong> на <strong>{BAKERY_PHONE}</strong>{' '}
+          (по телефону замовлення не приймаються).
+        </p>
+        <div className="banner-actions">
+          <a
+            href={BAKERY_TELEGRAM}
+            target="_blank"
+            rel="noreferrer"
+            className="btn-secondary"
+          >
+            Telegram
+          </a>
+          <a href={BAKERY_VIBER} className="btn-secondary">
+            Viber
+          </a>
+          <Link to="/" className="btn-secondary">
+            До каталогу
+          </Link>
+        </div>
       </StatusBanner>
     );
   }
