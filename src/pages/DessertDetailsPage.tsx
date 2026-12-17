@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchDessertById, isAbortError } from '../api/bakeryApi';
-import { DessertMedia } from '../components/desserts/DessertMedia';
-import { DessertOptionPicker } from '../components/desserts/DessertOptionPicker';
-import { FlavorBadges } from '../components/desserts/FlavorBadges';
+import { DessertCard } from '../components/DessertCard';
 import { LoadingState } from '../components/ui/LoadingState';
 import { StatusBanner } from '../components/ui/StatusBanner';
 import type { Dessert } from '../data/desserts';
 import { useOrderStore } from '../store/useOrderStore';
+
 export function DessertDetailsPage() {
   const { id } = useParams<{ id: string }>();
 
@@ -114,25 +113,12 @@ function DessertDetailsView({ id }: DessertDetailsViewProps) {
         ← Назад до каталогу
       </Link>
 
-      <article className="card details-card">
-        <DessertMedia
-          title={dessert.title}
-          imageUrl={dessert.imageUrl}
-          photoInProgress={dessert.photoInProgress}
-          size="details"
-        />
-
-        <h1 className="card-title page-title">{dessert.title}</h1>
-        <p className="card-desc">{dessert.description}</p>
-
-        <FlavorBadges
-          flavors={dessert.flavors}
-          heading="Доступні смаки / склад:"
-          headingAs="h2"
-        />
-
-        <DessertOptionPicker dessert={dessert} onAdd={addItem} layout="row" />
-      </article>
+      <DessertCard dessert={dessert} className="details-card">
+        <DessertCard.Image size="details" />
+        <DessertCard.Body titleAs="h1" />
+        <DessertCard.Flavors heading="Доступні смаки / склад:" headingAs="h2" />
+        <DessertCard.Picker onAdd={addItem} layout="row" />
+      </DessertCard>
     </main>
   );
 }

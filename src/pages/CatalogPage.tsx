@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { fetchDesserts, isAbortError } from '../api/bakeryApi';
 import { DessertCard } from '../components/DessertCard';
 import { CatalogFilters } from '../components/desserts/CatalogFilters';
@@ -67,7 +68,6 @@ export function CatalogPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="container">
-      {' '}
       <section className="page-intro">
         <h1 className="page-title">Різдвяна колекція солодощів</h1>
         <p className="page-subtitle">
@@ -81,7 +81,9 @@ export function CatalogPage() {
           onCategoryChange={setCategory}
         />
       </section>
+
       {isLoading && <LoadingState label="Завантажуємо різдвяний каталог..." />}
+
       {!isLoading && error && (
         <StatusBanner variant="error" message={error}>
           <button type="button" className="btn" onClick={handleRetry}>
@@ -89,6 +91,7 @@ export function CatalogPage() {
           </button>
         </StatusBanner>
       )}
+
       {!isLoading && !error && desserts.length === 0 && (
         <StatusBanner message="Каталог тимчасово порожній.">
           <button type="button" className="btn-secondary" onClick={handleRetry}>
@@ -96,6 +99,7 @@ export function CatalogPage() {
           </button>
         </StatusBanner>
       )}
+
       {!isLoading &&
         !error &&
         desserts.length > 0 &&
@@ -110,14 +114,24 @@ export function CatalogPage() {
             </button>
           </StatusBanner>
         )}
+
       {!isLoading && !error && filteredDesserts.length > 0 && (
         <section className="grid" aria-label="Каталог виробів">
           {filteredDesserts.map((dessert) => (
-            <DessertCard
-              key={dessert.id}
-              dessert={dessert}
-              onSelectOption={addItem}
-            />
+            <DessertCard key={dessert.id} dessert={dessert}>
+              <div>
+                <DessertCard.Image />
+                <DessertCard.Body />
+                <DessertCard.Flavors />
+              </div>
+
+              <DessertCard.Actions>
+                <DessertCard.Picker onAdd={addItem} />
+                <Link to={`/desserts/${dessert.id}`} className="btn-secondary">
+                  Детальніше про виріб
+                </Link>
+              </DessertCard.Actions>
+            </DessertCard>
           ))}
         </section>
       )}
