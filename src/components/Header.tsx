@@ -1,3 +1,4 @@
+import { Link, NavLink } from 'react-router';
 import { BAKERY_INSTAGRAM, BAKERY_PHONE } from '../data/desserts';
 
 interface HeaderProps {
@@ -8,7 +9,11 @@ export function Header({ selectedCount }: HeaderProps) {
   return (
     <header className="header">
       <div className="container header-inner">
-        <div className="brand">
+        <Link
+          to="/"
+          className="brand"
+          style={{ textDecoration: 'none', color: 'inherit' }}
+        >
           <svg
             width="44"
             height="44"
@@ -67,13 +72,25 @@ export function Header({ selectedCount }: HeaderProps) {
             <h1 className="brand-title">Yummy Bakery</h1>
             <p className="brand-subtitle">Fresh & Sweet • Львів</p>
           </div>
-        </div>
+        </Link>
+
+        <nav className="nav" aria-label="Головна навігація">
+          <NavLink to="/" end className="nav-link">
+            Каталог
+          </NavLink>
+          <NavLink to="/order" className="nav-link">
+            Замовлення ({selectedCount})
+          </NavLink>
+          <NavLink to="/reviews" className="nav-link">
+            Відгуки
+          </NavLink>
+        </nav>
 
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            gap: '14px',
+            gap: '12px',
             alignItems: 'center',
           }}
         >
@@ -94,9 +111,8 @@ export function Header({ selectedCount }: HeaderProps) {
               border: '1px solid #111827',
             }}
           >
-            Відгуки в Instagram
+            Instagram
           </a>
-          <span className="badge">Обрано: {selectedCount}</span>
         </div>
       </div>
     </header>

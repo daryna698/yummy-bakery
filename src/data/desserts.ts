@@ -18,7 +18,8 @@ export interface Dessert {
 }
 
 export const BAKERY_PHONE = '+380 (67) 482-19-35';
-export const BAKERY_INSTAGRAM = 'https://www.instagram.com/yummy_bakery_._?gwpx=cmZsdmtzbXFuMTV3';
+export const BAKERY_INSTAGRAM =
+  'https://www.instagram.com/yummy_bakery_._?gwpx=cmZsdmtzbXFuMTV3';
 
 export const INITIAL_DESSERTS: Dessert[] = [
   {
@@ -99,7 +100,8 @@ export const INITIAL_DESSERTS: Dessert[] = [
     id: 'pampuhy',
     title: 'Пампухи',
     category: 'sets',
-    description: 'Пухкі різдвяні пампухи з різними начинками (набір від 6 шт, 77 грн/шт).',
+    description:
+      'Пухкі різдвяні пампухи з різними начинками (набір від 6 шт, 77 грн/шт).',
     flavors: ['Вишня', 'Мак', 'Малиновий чизкейк', 'Нутелла', 'Фісташка'],
     options: [
       { id: 'pam-6', label: 'Набір 6 шт', price: 462 },

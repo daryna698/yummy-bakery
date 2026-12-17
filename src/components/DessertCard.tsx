@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import type { Dessert, DessertOption } from '../data/desserts';
 
 interface DessertCardProps {
@@ -93,6 +94,10 @@ export function DessertCard({ dessert, onSelectOption }: DessertCardProps) {
         >
           Додати до замовлення ({currentOption.price} грн)
         </button>
+
+        <Link to={`/desserts/${dessert.id}`} className="btn-secondary">
+          Детальніше про виріб
+        </Link>
       </div>
     </article>
   );
