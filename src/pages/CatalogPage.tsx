@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { fetchDesserts, isAbortError } from '../api/bakeryApi';
 import { DessertCard } from '../components/DessertCard';
+import { CatalogFilters } from '../components/desserts/CatalogFilters';
+import { LoadingState } from '../components/ui/LoadingState';
+import { StatusBanner } from '../components/ui/StatusBanner';
 import type { Dessert, DessertCategory } from '../data/desserts';
 import { useOrder } from '../hooks/useOrder';
 
@@ -64,70 +67,43 @@ export function CatalogPage() {
 
   return (
     <main className="container">
-      <section style={{ marginTop: '24px' }}>
-        <h2 style={{ marginBottom: '4px' }}>Різдвяна колекція солодощів</h2>
-        <p style={{ marginTop: 0, color: 'var(--text-muted)' }}>
+      <section className="page-intro">
+        <h2 className="page-title">Різдвяна колекція солодощів</h2>
+        <p className="page-subtitle">
           Оберіть улюблені львівські пляцки чи набори до святкового столу
         </p>
 
-        <form className="controls" onSubmit={(e) => e.preventDefault()}>
-          <input
-            type="search"
-            className="input"
-            placeholder="Пошук за назвою або смаком (фісташка, мак...)"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            aria-label="Пошук солодощів"
-          />
-
-          <select
-            className="select"
-            value={category}
-            onChange={(e) =>
-              setCategory(e.target.value as 'all' | DessertCategory)
-            }
-            aria-label="Фільтр за категорією"
-          >
-            <option value="all">Усі солодощі</option>
-            <option value="plyacky">Пляцки</option>
-            <option value="sets">Горішки, пампухи та тістечка</option>
-          </select>
-        </form>
+        <CatalogFilters
+          search={search}
+          category={category}
+          onSearchChange={setSearch}
+          onCategoryChange={setCategory}
+        />
       </section>
 
-      {isLoading && (
-        <div className="state-box" role="status" aria-live="polite">
-          <div className="loading-row">
-            <span className="spinner" aria-hidden="true" />
-            <span>Завантажуємо різдвяний каталог...</span>
-          </div>
-        </div>
-      )}
+      {isLoading && <LoadingState label="Завантажуємо різдвяний каталог..." />}
 
       {!isLoading && error && (
-        <div className="state-box state-box-error" role="alert">
-          <p style={{ margin: 0, fontWeight: 600 }}>{error}</p>
+        <StatusBanner variant="error" message={error}>
           <button type="button" className="btn" onClick={handleRetry}>
             Спробувати ще раз
           </button>
-        </div>
+        </StatusBanner>
       )}
 
       {!isLoading && !error && desserts.length === 0 && (
-        <div className="state-box">
-          <p style={{ margin: 0 }}>Каталог тимчасово порожній.</p>
+        <StatusBanner message="Каталог тимчасово порожній.">
           <button type="button" className="btn-secondary" onClick={handleRetry}>
             Оновити каталог
           </button>
-        </div>
+        </StatusBanner>
       )}
 
       {!isLoading &&
         !error &&
         desserts.length > 0 &&
         filteredDesserts.length === 0 && (
-          <div className="state-box">
-            <p style={{ margin: 0 }}>За вашим запитом солодощів не знайдено.</p>
+          <StatusBanner message="За вашим запитом солодощів не знайдено.">
             <button
               type="button"
               className="btn-secondary"
@@ -135,7 +111,7 @@ export function CatalogPage() {
             >
               Скинути фільтри
             </button>
-          </div>
+          </StatusBanner>
         )}
 
       {!isLoading && !error && filteredDesserts.length > 0 && (

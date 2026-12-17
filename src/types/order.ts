@@ -43,3 +43,13 @@ export type OrderAction =
   | { type: 'ADD_ITEM'; payload: SelectedItem }
   | { type: 'REMOVE_ITEM'; payload: string }
   | { type: 'CONFIRM_BOOKING'; payload: BookingRecord };
+
+export type BookingNotificationState =
+  | { type: 'confirmed'; booking: BookingRecord }
+  | {
+      type: 'rejected';
+      date: string;
+      message: string;
+      suggestedDates: string[];
+    }
+  | { type: 'error'; message: string };

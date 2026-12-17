@@ -1,0 +1,34 @@
+import { formatDisplayDate } from '../../data/booking';
+import type { BookingRecord } from '../../types/order';
+
+interface ConfirmedBookingsListProps {
+  bookings: BookingRecord[];
+}
+
+export function ConfirmedBookingsList({
+  bookings,
+}: ConfirmedBookingsListProps) {
+  return (
+    <section
+      className="card confirmed-section"
+      aria-label="Підтверджені заявки"
+    >
+      <h3 className="section-title">Ваші підтверджені заявки</h3>
+      <ul className="order-list">
+        {bookings.map((booking) => (
+          <li key={booking.id} className="order-item">
+            <div>
+              <strong>{booking.id}</strong> —{' '}
+              {formatDisplayDate(booking.pickupDate)} ({booking.district})
+              <div className="field-hint">
+                {booking.customerName}, {booking.items.length} поз. на{' '}
+                {booking.totalPrice} грн
+              </div>
+            </div>
+            <span className="badge">Підтверджено</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}

@@ -321,3 +321,159 @@ body {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+.page-section {
+  margin-top: 24px;
+  margin-bottom: 40px;
+}
+
+.page-intro {
+  margin-top: 24px;
+}
+
+.page-title {
+  margin-bottom: 4px;
+}
+
+.page-subtitle {
+  margin-top: 0;
+  color: var(--text-muted);
+}
+
+.brand-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.header-phone {
+  color: inherit;
+  font-weight: 600;
+}
+
+.header-insta {
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid #111827;
+}
+
+.card-image-lg {
+  height: 300px;
+}
+
+.card-placeholder-lg {
+  height: 260px;
+}
+
+.card-title {
+  margin: 12px 0 6px;
+  font-size: 1.2rem;
+}
+
+.card-desc {
+  margin: 0 0 10px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.flavors-heading {
+  margin: 0 0 8px;
+  font-size: 1rem;
+}
+
+.option-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.option-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.option-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.banner-title {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.banner-text {
+  margin: 0;
+}
+
+.banner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.order-layout {
+  display: grid;
+  gap: 20px;
+  max-width: 720px;
+}
+
+.order-total {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 4px 0 0;
+}
+
+.section-title {
+  margin: 0;
+}
+
+.back-link {
+  margin-bottom: 16px;
+}
+
+.details-card {
+  max-width: 720px;
+}
+
+.confirmed-section {
+  max-width: 720px;
+  margin-top: 24px;
+}
+
+.link-inline {
+  color: inherit;
+  font-weight: 700;
+}
+
+.btn-link {
+  text-decoration: none;
+  text-align: center;
+  max-width: 280px;
+}
+
+.empty-card {
+  max-width: 680px;
+}
+
+.not-found-card {
+  max-width: 520px;
+}
