@@ -13,7 +13,7 @@ export function OrderSummary({
 }: OrderSummaryProps) {
   return (
     <section className="card" aria-label="Обрані позиції">
-      <h3 className="section-title">Обрані позиції</h3>
+      <h2 className="section-title">Обрані позиції</h2>
       <ul className="order-list">
         {items.map((item) => (
           <li key={item.key} className="order-item">

@@ -86,7 +86,7 @@ export function ReviewForm() {
 
   return (
     <section className="card" aria-label="Залишити відгук">
-      <h3 className="section-title">Залишити відгук</h3>
+      <h2 className="section-title">Залишити відгук</h2>
       <p className="card-desc">
         Поділіться враженнями від солодощів Yummy Bakery — ваш відгук одразу
         з’явиться у списку поруч.
@@ -147,6 +147,7 @@ export function ReviewForm() {
         >
           <select
             id="review-rating"
+            aria-describedby={errors.rating ? 'review-rating-error' : undefined}
             className="field-input"
             aria-invalid={Boolean(errors.rating)}
             {...register('rating')}

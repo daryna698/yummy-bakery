@@ -12,7 +12,7 @@ export function OrderConditions() {
       aria-label="Умови замовлення та видачі"
     >
       <article className="card">
-        <h3 className="section-title">Як замовити?</h3>
+        <h2 className="section-title">Як замовити?</h2>
         <ol className="conditions-list">
           <li>
             Пишемо в особисті повідомлення, Telegram або Viber:{' '}
@@ -41,7 +41,7 @@ export function OrderConditions() {
       </article>
 
       <article className="card">
-        <h3 className="section-title">Видача та доставка</h3>
+        <h2 className="section-title">Видача та доставка</h2>
         <ul className="conditions-list">
           <li>
             <strong>Час видачі:</strong>{' '}

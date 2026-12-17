@@ -12,11 +12,15 @@ export function Header() {
 
   return (
     <header className="header">
+      <a href="#main-content" className="skip-link">
+        Перейти до основного вмісту
+      </a>
+
       <div className="container header-inner">
         <Link to="/" className="brand brand-link">
           <BakeryLogo />
           <div>
-            <h1 className="brand-title">Yummy Bakery</h1>
+            <span className="brand-title">Yummy Bakery</span>
             <p className="brand-subtitle">Fresh & Sweet • Львів</p>
           </div>
         </Link>

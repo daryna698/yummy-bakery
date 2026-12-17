@@ -18,7 +18,7 @@ export function ConfirmedBookingsList({
       className="card confirmed-section"
       aria-label="Підтверджені заявки"
     >
-      <h3 className="section-title">Ваші підтверджені заявки</h3>
+      <h2 className="section-title">Ваші підтверджені заявки</h2>
       <ul className="order-list">
         {bookings.map((booking) => (
           <li key={booking.id} className="order-item">

@@ -66,9 +66,8 @@ export function CatalogPage() {
   });
 
   return (
-    <main className="container">
-      <section className="page-intro">
-        <h2 className="page-title">Різдвяна колекція солодощів</h2>
+<main id="main-content" tabIndex={-1} className="container">      <section className="page-intro">
+        <h1 className="page-title">Різдвяна колекція солодощів</h1>
         <p className="page-subtitle">
           Оберіть улюблені львівські пляцки чи набори до святкового столу
         </p>

@@ -65,7 +65,7 @@ function DessertDetailsView({ id }: DessertDetailsViewProps) {
 
   if (isLoading) {
     return (
-      <main className="container page-section">
+      <main id="main-content" tabIndex={-1} className="container page-section">
         <LoadingState label="Завантажуємо інформацію про виріб..." />
       </main>
     );
@@ -73,8 +73,13 @@ function DessertDetailsView({ id }: DessertDetailsViewProps) {
 
   if (error) {
     return (
-      <main className="container page-section">
-        <StatusBanner variant="error" message={error}>
+      <main id="main-content" tabIndex={-1} className="container page-section">
+        <StatusBanner
+          variant="error"
+          title="Помилка завантаження"
+          titleAs="h1"
+          message={error}
+        >
           <div className="banner-actions">
             <button type="button" className="btn" onClick={handleRetry}>
               Спробувати ще раз
@@ -90,9 +95,10 @@ function DessertDetailsView({ id }: DessertDetailsViewProps) {
 
   if (!dessert) {
     return (
-      <main className="container page-section">
+      <main id="main-content" tabIndex={-1} className="container page-section">
         <StatusBanner
           title="Виріб не знайдено"
+          titleAs="h1"
           message="Схоже, такого десерту немає в різдвяному каталозі."
         >
           <Link to="/" className="btn-secondary">
@@ -104,7 +110,7 @@ function DessertDetailsView({ id }: DessertDetailsViewProps) {
   }
 
   return (
-    <main className="container page-section">
+    <main id="main-content" tabIndex={-1} className="container page-section">
       <Link to="/" className="btn-secondary back-link">
         ← Назад до каталогу
       </Link>
@@ -117,12 +123,13 @@ function DessertDetailsView({ id }: DessertDetailsViewProps) {
           size="details"
         />
 
-        <h2 className="card-title">{dessert.title}</h2>
+        <h1 className="card-title page-title">{dessert.title}</h1>
         <p className="card-desc">{dessert.description}</p>
 
         <FlavorBadges
           flavors={dessert.flavors}
           heading="Доступні смаки / склад:"
+          headingAs="h2"
         />
 
         <DessertOptionPicker dessert={dessert} onAdd={addItem} layout="row" />

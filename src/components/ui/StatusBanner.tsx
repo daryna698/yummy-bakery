@@ -5,6 +5,7 @@ export type BannerVariant = 'info' | 'success' | 'warning' | 'error';
 interface StatusBannerProps {
   variant?: BannerVariant;
   title?: string;
+  titleAs?: 'h1' | 'h2' | 'h3';
   message?: string;
   className?: string;
   children?: ReactNode;
@@ -20,6 +21,7 @@ const VARIANT_CLASSES: Record<BannerVariant, string> = {
 export function StatusBanner({
   variant = 'info',
   title,
+  titleAs = 'h2',
   message,
   className = '',
   children,
@@ -31,13 +33,15 @@ export function StatusBanner({
         ? 'status'
         : undefined;
 
+  const TitleTag = titleAs;
+
   return (
     <div
       className={`${VARIANT_CLASSES[variant]} ${className}`.trim()}
       role={role}
       aria-live={role === 'status' ? 'polite' : undefined}
     >
-      {title && <h3 className="banner-title">{title}</h3>}
+      {title && <TitleTag className="banner-title">{title}</TitleTag>}
       {message && <p className="banner-text">{message}</p>}
       {children}
     </div>

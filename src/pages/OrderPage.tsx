@@ -128,8 +128,8 @@ export function OrderPage() {
   }
 
   return (
-    <main className="container page-section">
-      <h2>Оформлення замовлення</h2>
+<main id="main-content" tabIndex={-1} className="container page-section">     
+     <h1>Оформлення замовлення</h1>
 
       <OrderConditions />
 

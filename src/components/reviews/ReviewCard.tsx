@@ -12,7 +12,7 @@ export function ReviewCard({ review }: ReviewCardProps) {
     <article className="card review-card">
       <div className="review-header">
         <div>
-          <h3 className="review-author">{review.authorName}</h3>
+          <h2 className="review-author">{review.authorName}</h2>
           <span
             className="review-stars"
             aria-label={`Оцінка: ${review.rating} з 5`}

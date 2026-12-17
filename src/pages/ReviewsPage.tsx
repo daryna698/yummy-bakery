@@ -6,8 +6,8 @@ export function ReviewsPage() {
   const { reviews } = useOrder();
 
   return (
-    <main className="container page-section">
-      <h2 className="page-title">Відгуки клієнтів Yummy Bakery</h2>
+    <main id="main-content" tabIndex={-1} className="container page-section">
+      <h1 className="page-title">Відгуки клієнтів Yummy Bakery</h1>
       <p className="page-subtitle">
         Реальні повідомлення наших замовників і можливість залишити свій відгук
       </p>
