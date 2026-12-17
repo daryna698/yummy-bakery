@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 import { fetchDesserts, isAbortError } from '../api/bakeryApi';
 import { DessertCard } from '../components/DessertCard';
-import type { Dessert, DessertCategory, DessertOption } from '../data/desserts';
+import type { Dessert, DessertCategory } from '../data/desserts';
+import { useOrder } from '../hooks/useOrder';
 
-interface CatalogPageProps {
-  onSelectOption: (dessert: Dessert, option: DessertOption) => void;
-}
-
-export function CatalogPage({ onSelectOption }: CatalogPageProps) {
+export function CatalogPage() {
+  const { addItem } = useOrder();
   const [desserts, setDesserts] = useState<Dessert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -146,7 +144,7 @@ export function CatalogPage({ onSelectOption }: CatalogPageProps) {
             <DessertCard
               key={dessert.id}
               dessert={dessert}
-              onSelectOption={onSelectOption}
+              onSelectOption={addItem}
             />
           ))}
         </section>

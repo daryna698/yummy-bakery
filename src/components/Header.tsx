@@ -1,11 +1,10 @@
 import { Link, NavLink } from 'react-router';
 import { BAKERY_INSTAGRAM, BAKERY_PHONE } from '../data/desserts';
+import { useOrder } from '../hooks/useOrder';
 
-interface HeaderProps {
-  selectedCount: number;
-}
+export function Header() {
+  const { items } = useOrder();
 
-export function Header({ selectedCount }: HeaderProps) {
   return (
     <header className="header">
       <div className="container header-inner">
@@ -79,7 +78,7 @@ export function Header({ selectedCount }: HeaderProps) {
             Каталог
           </NavLink>
           <NavLink to="/order" className="nav-link">
-            Замовлення ({selectedCount})
+            Замовлення ({items.length})
           </NavLink>
           <NavLink to="/reviews" className="nav-link">
             Відгуки

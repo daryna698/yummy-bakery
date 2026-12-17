@@ -1,4 +1,5 @@
 import { INITIAL_DESSERTS, type Dessert } from '../data/desserts';
+import type { BookingRecord, BookingRequest } from '../types/order';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_URL ?? 'https://jsonplaceholder.typicode.com';
@@ -65,5 +66,40 @@ export async function fetchDessertById(
   return {
     ...INITIAL_DESSERTS[index],
     externalId: post.id,
+  };
+}
+export async function submitBooking(
+  payload: BookingRequest,
+  signal?: AbortSignal
+): Promise<BookingRecord> {
+  const response = await fetch(`${API_BASE_URL}/posts`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Не вдалося надіслати замовлення (код ${response.status}). Спробуйте ще раз.`
+    );
+  }
+
+  const created = (await response.json()) as { id: number };
+  const suffix = String(Date.now()).slice(-4);
+
+  return {
+    id: `YB-${created.id}-${suffix}`,
+    customerName: payload.customerName,
+    phone: payload.phone,
+    district: payload.district,
+    pickupDate: payload.pickupDate,
+    comment: payload.comment,
+    items: payload.items,
+    totalPrice: payload.totalPrice,
+    status: 'confirmed',
+    createdAt: new Date().toISOString(),
   };
 }

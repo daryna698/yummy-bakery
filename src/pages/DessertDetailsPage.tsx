@@ -1,31 +1,21 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { fetchDessertById, isAbortError } from '../api/bakeryApi';
-import type { Dessert, DessertOption } from '../data/desserts';
+import type { Dessert } from '../data/desserts';
+import { useOrder } from '../hooks/useOrder';
 
-interface DessertDetailsPageProps {
-  onSelectOption: (dessert: Dessert, option: DessertOption) => void;
-}
-
-export function DessertDetailsPage({
-  onSelectOption,
-}: DessertDetailsPageProps) {
+export function DessertDetailsPage() {
   const { id } = useParams<{ id: string }>();
 
-  return (
-    <DessertDetailsView
-      key={id ?? 'missing'}
-      id={id}
-      onSelectOption={onSelectOption}
-    />
-  );
+  return <DessertDetailsView key={id ?? 'missing'} id={id} />;
 }
 
-interface DessertDetailsViewProps extends DessertDetailsPageProps {
+interface DessertDetailsViewProps {
   id: string | undefined;
 }
 
-function DessertDetailsView({ id, onSelectOption }: DessertDetailsViewProps) {
+function DessertDetailsView({ id }: DessertDetailsViewProps) {
+  const { addItem } = useOrder();
   const [dessert, setDessert] = useState<Dessert | null>(null);
   const [isLoading, setIsLoading] = useState(Boolean(id));
   const [error, setError] = useState<string | null>(null);
@@ -190,7 +180,7 @@ function DessertDetailsView({ id, onSelectOption }: DessertDetailsViewProps) {
           <button
             type="button"
             className="btn"
-            onClick={() => onSelectOption(dessert, currentOption)}
+            onClick={() => addItem(dessert, currentOption)}
           >
             Додати до замовлення ({currentOption.price} грн)
           </button>
