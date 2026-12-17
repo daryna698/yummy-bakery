@@ -1,14 +1,22 @@
+import { useEffect } from 'react';
 import { Link, NavLink } from 'react-router';
 import {
   BAKERY_INSTAGRAM,
   BAKERY_PHONE,
   BAKERY_TELEGRAM,
 } from '../data/desserts';
-import { useOrder } from '../hooks/useOrder';
+import { useOrderStore } from '../store/useOrderStore';
 import { BakeryLogo } from './ui/BakeryLogo';
 
 export function Header() {
-  const { items } = useOrder();
+  const itemsCount = useOrderStore((state) => state.items.length);
+
+  useEffect(() => {
+    document.title =
+      itemsCount > 0
+        ? `Yummy Bakery (${itemsCount}) — Різдвяний каталог`
+        : 'Yummy Bakery — Різдвяний каталог солодощів';
+  }, [itemsCount]);
 
   return (
     <header className="header">
@@ -30,7 +38,7 @@ export function Header() {
             Каталог
           </NavLink>
           <NavLink to="/order" className="nav-link">
-            Замовлення ({items.length})
+            Замовлення ({itemsCount})
           </NavLink>
           <NavLink to="/reviews" className="nav-link">
             Відгуки

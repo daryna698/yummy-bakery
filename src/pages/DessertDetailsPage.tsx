@@ -7,8 +7,7 @@ import { FlavorBadges } from '../components/desserts/FlavorBadges';
 import { LoadingState } from '../components/ui/LoadingState';
 import { StatusBanner } from '../components/ui/StatusBanner';
 import type { Dessert } from '../data/desserts';
-import { useOrder } from '../hooks/useOrder';
-
+import { useOrderStore } from '../store/useOrderStore';
 export function DessertDetailsPage() {
   const { id } = useParams<{ id: string }>();
 
@@ -20,7 +19,7 @@ interface DessertDetailsViewProps {
 }
 
 function DessertDetailsView({ id }: DessertDetailsViewProps) {
-  const { addItem } = useOrder();
+  const addItem = useOrderStore((state) => state.addItem);
   const [dessert, setDessert] = useState<Dessert | null>(null);
   const [isLoading, setIsLoading] = useState(Boolean(id));
   const [error, setError] = useState<string | null>(null);

@@ -1,9 +1,8 @@
 import { ReviewForm } from '../components/reviews/ReviewForm';
 import { ReviewList } from '../components/reviews/ReviewList';
-import { useOrder } from '../hooks/useOrder';
-
+import { useOrderStore } from '../store/useOrderStore';
 export function ReviewsPage() {
-  const { reviews } = useOrder();
+  const reviews = useOrderStore((state) => state.reviews);
 
   return (
     <main id="main-content" tabIndex={-1} className="container page-section">

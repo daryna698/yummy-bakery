@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { isAbortError, submitReview } from '../../api/bakeryApi';
 import { INITIAL_DESSERTS } from '../../data/desserts';
-import { useOrder } from '../../hooks/useOrder';
+import { useOrderStore } from '../../store/useOrderStore';
 import {
   reviewSchema,
   type ReviewFormValues,
@@ -20,7 +20,7 @@ type ReviewStatus =
   { type: 'success'; message: string } | { type: 'error'; message: string };
 
 export function ReviewForm() {
-  const { addReview } = useOrder();
+  const addReview = useOrderStore((state) => state.addReview);
   const [status, setStatus] = useState<ReviewStatus | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
 

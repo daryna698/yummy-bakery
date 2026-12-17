@@ -11,7 +11,7 @@ import { OrderSummary } from '../components/order/OrderSummary';
 import { StatusBanner } from '../components/ui/StatusBanner';
 import { MAX_ORDERS_PER_DAY, PICKUP_LOCATION } from '../data/booking';
 import { useDateAvailability } from '../hooks/useDateAvailability';
-import { useOrder } from '../hooks/useOrder';
+import { useOrderStore } from '../store/useOrderStore';
 import {
   bookingSchema,
   type BookingFormValues,
@@ -19,8 +19,11 @@ import {
 import type { BookingNotificationState } from '../types/order';
 
 export function OrderPage() {
-  const { items, bookings, bookedDates, removeItem, confirmBooking } =
-    useOrder();
+  const items = useOrderStore((state) => state.items);
+  const bookings = useOrderStore((state) => state.bookings);
+  const bookedDates = useOrderStore((state) => state.bookedDates);
+  const removeItem = useOrderStore((state) => state.removeItem);
+  const confirmBooking = useOrderStore((state) => state.confirmBooking);
   const [notification, setNotification] =
     useState<BookingNotificationState | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -128,8 +131,8 @@ export function OrderPage() {
   }
 
   return (
-<main id="main-content" tabIndex={-1} className="container page-section">     
-     <h1>Оформлення замовлення</h1>
+    <main id="main-content" tabIndex={-1} className="container page-section">
+      <h1>Оформлення замовлення</h1>
 
       <OrderConditions />
 

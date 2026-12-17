@@ -5,10 +5,10 @@ import { CatalogFilters } from '../components/desserts/CatalogFilters';
 import { LoadingState } from '../components/ui/LoadingState';
 import { StatusBanner } from '../components/ui/StatusBanner';
 import type { Dessert, DessertCategory } from '../data/desserts';
-import { useOrder } from '../hooks/useOrder';
+import { useOrderStore } from '../store/useOrderStore';
 
 export function CatalogPage() {
-  const { addItem } = useOrder();
+  const addItem = useOrderStore((state) => state.addItem);
   const [desserts, setDesserts] = useState<Dessert[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -66,7 +66,9 @@ export function CatalogPage() {
   });
 
   return (
-<main id="main-content" tabIndex={-1} className="container">      <section className="page-intro">
+    <main id="main-content" tabIndex={-1} className="container">
+      {' '}
+      <section className="page-intro">
         <h1 className="page-title">Різдвяна колекція солодощів</h1>
         <p className="page-subtitle">
           Оберіть улюблені львівські пляцки чи набори до святкового столу
@@ -79,9 +81,7 @@ export function CatalogPage() {
           onCategoryChange={setCategory}
         />
       </section>
-
       {isLoading && <LoadingState label="Завантажуємо різдвяний каталог..." />}
-
       {!isLoading && error && (
         <StatusBanner variant="error" message={error}>
           <button type="button" className="btn" onClick={handleRetry}>
@@ -89,7 +89,6 @@ export function CatalogPage() {
           </button>
         </StatusBanner>
       )}
-
       {!isLoading && !error && desserts.length === 0 && (
         <StatusBanner message="Каталог тимчасово порожній.">
           <button type="button" className="btn-secondary" onClick={handleRetry}>
@@ -97,7 +96,6 @@ export function CatalogPage() {
           </button>
         </StatusBanner>
       )}
-
       {!isLoading &&
         !error &&
         desserts.length > 0 &&
@@ -112,7 +110,6 @@ export function CatalogPage() {
             </button>
           </StatusBanner>
         )}
-
       {!isLoading && !error && filteredDesserts.length > 0 && (
         <section className="grid" aria-label="Каталог виробів">
           {filteredDesserts.map((dessert) => (

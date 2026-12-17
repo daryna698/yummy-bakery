@@ -6,7 +6,7 @@ import {
   MAX_ORDERS_PER_DAY,
 } from '../data/booking';
 import type { DateAvailability } from '../types/order';
-import { useOrder } from './useOrder';
+import { useOrderStore } from '../store/useOrderStore';
 
 function formatSpots(count: number): string {
   if (count === 1) {
@@ -19,8 +19,7 @@ function formatSpots(count: number): string {
 }
 
 export function useDateAvailability(selectedDate: string): DateAvailability {
-  const { bookedDates } = useOrder();
-
+  const bookedDates = useOrderStore((state) => state.bookedDates);
   return useMemo(() => {
     if (!selectedDate) {
       return {

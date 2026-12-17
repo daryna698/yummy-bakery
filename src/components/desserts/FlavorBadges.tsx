@@ -17,7 +17,9 @@ export function FlavorBadges({
 
   return (
     <div>
-      {heading && <HeadingTag className="flavors-heading">{heading}</HeadingTag>}
+      {heading && (
+        <HeadingTag className="flavors-heading">{heading}</HeadingTag>
+      )}
       <div className="flavors" aria-label="Доступні смаки">
         {flavors.map((flavor) => (
           <span key={flavor} className="badge">
