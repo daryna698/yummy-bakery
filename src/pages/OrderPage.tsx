@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router';
-import { isAbortError, submitBooking } from '../api/bakeryApi';
+import { submitBooking } from '../api/bakeryApi';
+import { queryKeys } from '../api/queryKeys';
 import { BookingForm } from '../components/order/BookingForm';
 import { BookingNotification } from '../components/order/BookingNotification';
 import { ConfirmedBookingsList } from '../components/order/ConfirmedBookingsList';
@@ -16,17 +18,22 @@ import {
   bookingSchema,
   type BookingFormValues,
 } from '../schemas/bookingSchema';
-import type { BookingNotificationState } from '../types/order';
+import type {
+  BookingNotificationState,
+  BookingRecord,
+  BookingRequest,
+} from '../types/order';
 
 export function OrderPage() {
+  const queryClient = useQueryClient();
   const items = useOrderStore((state) => state.items);
   const bookings = useOrderStore((state) => state.bookings);
   const bookedDates = useOrderStore((state) => state.bookedDates);
   const removeItem = useOrderStore((state) => state.removeItem);
   const confirmBooking = useOrderStore((state) => state.confirmBooking);
+
   const [notification, setNotification] =
     useState<BookingNotificationState | null>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
 
   const {
     register,
@@ -34,7 +41,7 @@ export function OrderPage() {
     control,
     setValue,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
     defaultValues: {
@@ -49,16 +56,29 @@ export function OrderPage() {
     },
   });
 
+  const bookingMutation = useMutation<BookingRecord, Error, BookingRequest>({
+    mutationFn: (payload) => submitBooking(payload),
+    onSuccess: (booking) => {
+      confirmBooking(booking);
+      reset();
+      setNotification({ type: 'confirmed', booking });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.desserts });
+    },
+    onError: (err) => {
+      setNotification({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Сталася помилка сервера під час оформлення замовлення.',
+      });
+    },
+  });
+
   const watchedDate = useWatch({ control, name: 'pickupDate' }) ?? '';
   const watchedDelivery =
     useWatch({ control, name: 'deliveryMethod' }) ?? 'pickup';
   const availability = useDateAvailability(watchedDate);
-
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-    };
-  }, []);
 
   const totalPrice = items.reduce((sum, item) => sum + item.price, 0);
   const busyDates = Object.entries(bookedDates)
@@ -72,9 +92,10 @@ export function OrderPage() {
       shouldDirty: true,
     });
     setNotification(null);
+    bookingMutation.reset();
   }
 
-  async function onSubmit(values: BookingFormValues) {
+  function onSubmit(values: BookingFormValues) {
     setNotification(null);
 
     if (availability.status === 'full') {
@@ -87,43 +108,19 @@ export function OrderPage() {
       return;
     }
 
-    abortControllerRef.current?.abort();
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    try {
-      const booking = await submitBooking(
-        {
-          customerName: values.customerName,
-          phone: values.phone,
-          deliveryMethod: values.deliveryMethod,
-          district:
-            values.deliveryMethod === 'pickup'
-              ? PICKUP_LOCATION
-              : values.district,
-          pickupDate: values.pickupDate,
-          pickupSlot: values.pickupSlot,
-          paymentType: values.paymentType,
-          comment: values.comment,
-          items,
-          totalPrice,
-        },
-        controller.signal
-      );
-
-      confirmBooking(booking);
-      reset();
-      setNotification({ type: 'confirmed', booking });
-    } catch (err: unknown) {
-      if (isAbortError(err)) {
-        return;
-      }
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Сталася помилка сервера під час оформлення замовлення.';
-      setNotification({ type: 'error', message });
-    }
+    bookingMutation.mutate({
+      customerName: values.customerName,
+      phone: values.phone,
+      deliveryMethod: values.deliveryMethod,
+      district:
+        values.deliveryMethod === 'pickup' ? PICKUP_LOCATION : values.district,
+      pickupDate: values.pickupDate,
+      pickupSlot: values.pickupSlot,
+      paymentType: values.paymentType,
+      comment: values.comment,
+      items,
+      totalPrice,
+    });
   }
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
@@ -132,7 +129,7 @@ export function OrderPage() {
 
   return (
     <main id="main-content" tabIndex={-1} className="container page-section">
-      <h1>Оформлення замовлення</h1>
+      <h1 className="page-title">Оформлення замовлення</h1>
 
       <OrderConditions />
 
@@ -167,7 +164,7 @@ export function OrderPage() {
             <BookingForm
               register={register}
               errors={errors}
-              isSubmitting={isSubmitting}
+              isSubmitting={bookingMutation.isPending}
               availability={availability}
               deliveryMethod={watchedDelivery}
               busyDates={busyDates}

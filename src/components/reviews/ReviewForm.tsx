@@ -1,13 +1,16 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { isAbortError, submitReview } from '../../api/bakeryApi';
+import { submitReview } from '../../api/bakeryApi';
+import { queryKeys } from '../../api/queryKeys';
 import { INITIAL_DESSERTS } from '../../data/desserts';
-import { useOrderStore } from '../../store/useOrderStore';
 import {
   reviewSchema,
   type ReviewFormValues,
 } from '../../schemas/reviewSchema';
+import { useOrderStore } from '../../store/useOrderStore';
+import type { Review, ReviewRequest } from '../../types/review';
 import { FormField } from '../ui/FormField';
 import { StatusBanner } from '../ui/StatusBanner';
 
@@ -20,15 +23,15 @@ type ReviewStatus =
   { type: 'success'; message: string } | { type: 'error'; message: string };
 
 export function ReviewForm() {
+  const queryClient = useQueryClient();
   const addReview = useOrderStore((state) => state.addReview);
   const [status, setStatus] = useState<ReviewStatus | null>(null);
-  const abortControllerRef = useRef<AbortController | null>(null);
 
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<ReviewFormValues>({
     resolver: zodResolver(reviewSchema),
     defaultValues: {
@@ -39,45 +42,36 @@ export function ReviewForm() {
     },
   });
 
-  useEffect(() => {
-    return () => {
-      abortControllerRef.current?.abort();
-    };
-  }, []);
-
-  async function onSubmit(values: ReviewFormValues) {
-    setStatus(null);
-    abortControllerRef.current?.abort();
-    const controller = new AbortController();
-    abortControllerRef.current = controller;
-
-    try {
-      const created = await submitReview(
-        {
-          authorName: values.authorName,
-          productTitle: values.productTitle,
-          rating: Number(values.rating),
-          text: values.text,
-        },
-        controller.signal
-      );
-
+  const reviewMutation = useMutation<Review, Error, ReviewRequest>({
+    mutationFn: (payload) => submitReview(payload),
+    onSuccess: (created) => {
       addReview(created);
       reset();
       setStatus({
         type: 'success',
         message: 'Дякуємо! Ваш відгук успішно опубліковано на сайті.',
       });
-    } catch (err: unknown) {
-      if (isAbortError(err)) {
-        return;
-      }
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Не вдалося надіслати відгук. Спробуйте ще раз.';
-      setStatus({ type: 'error', message });
-    }
+      void queryClient.invalidateQueries({ queryKey: queryKeys.desserts });
+    },
+    onError: (err) => {
+      setStatus({
+        type: 'error',
+        message:
+          err instanceof Error
+            ? err.message
+            : 'Не вдалося надіслати відгук. Спробуйте ще раз.',
+      });
+    },
+  });
+
+  function onSubmit(values: ReviewFormValues) {
+    setStatus(null);
+    reviewMutation.mutate({
+      authorName: values.authorName,
+      productTitle: values.productTitle,
+      rating: Number(values.rating),
+      text: values.text,
+    });
   }
 
   function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
@@ -176,8 +170,12 @@ export function ReviewForm() {
           />
         </FormField>
 
-        <button type="submit" className="btn" disabled={isSubmitting}>
-          {isSubmitting ? 'Публікуємо...' : 'Опублікувати відгук'}
+        <button
+          type="submit"
+          className="btn"
+          disabled={reviewMutation.isPending}
+        >
+          {reviewMutation.isPending ? 'Публікуємо...' : 'Опублікувати відгук'}
         </button>
       </form>
     </section>

@@ -1,55 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { fetchDesserts, isAbortError } from '../api/bakeryApi';
+import { fetchDesserts } from '../api/bakeryApi';
+import { queryKeys } from '../api/queryKeys';
 import { DessertCard } from '../components/DessertCard';
 import { CatalogFilters } from '../components/desserts/CatalogFilters';
 import { LoadingState } from '../components/ui/LoadingState';
 import { StatusBanner } from '../components/ui/StatusBanner';
-import type { Dessert, DessertCategory } from '../data/desserts';
+import type { DessertCategory } from '../data/desserts';
 import { useOrderStore } from '../store/useOrderStore';
 
 export function CatalogPage() {
   const addItem = useOrderStore((state) => state.addItem);
-  const [desserts, setDesserts] = useState<Dessert[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [retryKey, setRetryKey] = useState(0);
-
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState<'all' | DessertCategory>('all');
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const { data, isPending, isError, error, isFetching, refetch } = useQuery({
+    queryKey: queryKeys.desserts,
+    queryFn: ({ signal }) => fetchDesserts(signal),
+  });
 
-    fetchDesserts(controller.signal)
-      .then((data) => {
-        setDesserts(data);
-        setError(null);
-      })
-      .catch((err: unknown) => {
-        if (isAbortError(err)) {
-          return;
-        }
-        const message =
-          err instanceof Error
-            ? err.message
-            : 'Сталася помилка під час завантаження каталогу.';
-        setError(message);
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => controller.abort();
-  }, [retryKey]);
-
-  function handleRetry() {
-    setIsLoading(true);
-    setError(null);
-    setRetryKey((prev) => prev + 1);
-  }
+  const desserts = data ?? [];
+  const showLoading = isPending || (isFetching && isError);
+  const showError = !showLoading && isError;
+  const errorMessage =
+    error instanceof Error
+      ? error.message
+      : 'Сталася помилка під час завантаження каталогу.';
 
   function handleResetFilters() {
     setSearch('');
@@ -82,26 +59,32 @@ export function CatalogPage() {
         />
       </section>
 
-      {isLoading && <LoadingState label="Завантажуємо різдвяний каталог..." />}
+      {showLoading && (
+        <LoadingState label="Завантажуємо різдвяний каталог..." />
+      )}
 
-      {!isLoading && error && (
-        <StatusBanner variant="error" message={error}>
-          <button type="button" className="btn" onClick={handleRetry}>
+      {showError && (
+        <StatusBanner variant="error" message={errorMessage}>
+          <button type="button" className="btn" onClick={() => void refetch()}>
             Спробувати ще раз
           </button>
         </StatusBanner>
       )}
 
-      {!isLoading && !error && desserts.length === 0 && (
+      {!showLoading && !showError && desserts.length === 0 && (
         <StatusBanner message="Каталог тимчасово порожній.">
-          <button type="button" className="btn-secondary" onClick={handleRetry}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => void refetch()}
+          >
             Оновити каталог
           </button>
         </StatusBanner>
       )}
 
-      {!isLoading &&
-        !error &&
+      {!showLoading &&
+        !showError &&
         desserts.length > 0 &&
         filteredDesserts.length === 0 && (
           <StatusBanner message="За вашим запитом солодощів не знайдено.">
@@ -115,7 +98,7 @@ export function CatalogPage() {
           </StatusBanner>
         )}
 
-      {!isLoading && !error && filteredDesserts.length > 0 && (
+      {!showLoading && !showError && filteredDesserts.length > 0 && (
         <section className="grid" aria-label="Каталог виробів">
           {filteredDesserts.map((dessert) => (
             <DessertCard key={dessert.id} dessert={dessert}>
