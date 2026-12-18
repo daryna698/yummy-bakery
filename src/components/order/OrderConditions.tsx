@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { PICKUP_LOCATION, PICKUP_SLOTS } from '../../data/booking';
 import {
   BAKERY_PHONE,
@@ -5,7 +6,7 @@ import {
   BAKERY_VIBER,
 } from '../../data/desserts';
 
-export function OrderConditions() {
+export const OrderConditions = memo(function OrderConditions() {
   return (
     <section
       className="conditions-grid"
@@ -61,4 +62,4 @@ export function OrderConditions() {
       </article>
     </section>
   );
-}
+});

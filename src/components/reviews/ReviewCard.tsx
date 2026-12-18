@@ -1,10 +1,13 @@
+import { memo } from 'react';
 import type { Review } from '../../types/review';
 
 interface ReviewCardProps {
   review: Review;
 }
 
-export function ReviewCard({ review }: ReviewCardProps) {
+export const ReviewCard = memo(function ReviewCard({
+  review,
+}: ReviewCardProps) {
   const filledStars = '★'.repeat(Math.max(0, Math.min(5, review.rating)));
   const emptyStars = '☆'.repeat(Math.max(0, 5 - review.rating));
 
@@ -55,4 +58,4 @@ export function ReviewCard({ review }: ReviewCardProps) {
       )}
     </article>
   );
-}
+});

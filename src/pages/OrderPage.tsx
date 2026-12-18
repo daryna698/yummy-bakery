@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -56,7 +56,11 @@ export function OrderPage() {
     },
   });
 
-  const bookingMutation = useMutation<BookingRecord, Error, BookingRequest>({
+  const {
+    mutate: submitBookingMutation,
+    reset: resetBookingMutation,
+    isPending: isSubmittingBooking,
+  } = useMutation<BookingRecord, Error, BookingRequest>({
     mutationFn: (payload) => submitBooking(payload),
     onSuccess: (booking) => {
       confirmBooking(booking);
@@ -80,20 +84,31 @@ export function OrderPage() {
     useWatch({ control, name: 'deliveryMethod' }) ?? 'pickup';
   const availability = useDateAvailability(watchedDate);
 
-  const totalPrice = items.reduce((sum, item) => sum + item.price, 0);
-  const busyDates = Object.entries(bookedDates)
-    .filter(([, count]) => count >= MAX_ORDERS_PER_DAY)
-    .map(([date]) => date)
-    .sort();
+  const totalPrice = useMemo(
+    () => items.reduce((sum, item) => sum + item.price, 0),
+    [items]
+  );
 
-  function handlePickSuggestedDate(dateIso: string) {
-    setValue('pickupDate', dateIso, {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
-    setNotification(null);
-    bookingMutation.reset();
-  }
+  const busyDates = useMemo(
+    () =>
+      Object.entries(bookedDates)
+        .filter(([, count]) => count >= MAX_ORDERS_PER_DAY)
+        .map(([date]) => date)
+        .sort(),
+    [bookedDates]
+  );
+
+  const handlePickSuggestedDate = useCallback(
+    (dateIso: string) => {
+      setValue('pickupDate', dateIso, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+      setNotification(null);
+      resetBookingMutation();
+    },
+    [setValue, resetBookingMutation]
+  );
 
   function onSubmit(values: BookingFormValues) {
     setNotification(null);
@@ -108,7 +123,7 @@ export function OrderPage() {
       return;
     }
 
-    bookingMutation.mutate({
+    submitBookingMutation({
       customerName: values.customerName,
       phone: values.phone,
       deliveryMethod: values.deliveryMethod,
@@ -164,7 +179,7 @@ export function OrderPage() {
             <BookingForm
               register={register}
               errors={errors}
-              isSubmitting={bookingMutation.isPending}
+              isSubmitting={isSubmittingBooking}
               availability={availability}
               deliveryMethod={watchedDelivery}
               busyDates={busyDates}

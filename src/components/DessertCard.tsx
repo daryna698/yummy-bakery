@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import type { Dessert, DessertOption } from '../data/desserts';
 import { DessertMedia } from './desserts/DessertMedia';
 import { DessertOptionPicker } from './desserts/DessertOptionPicker';
@@ -19,8 +19,10 @@ export function DessertCard({
   className = '',
   children,
 }: DessertCardProps) {
+  const contextValue = useMemo(() => ({ dessert }), [dessert]);
+
   return (
-    <DessertCardContext.Provider value={{ dessert }}>
+    <DessertCardContext.Provider value={contextValue}>
       <article className={`card ${className}`.trim()}>{children}</article>
     </DessertCardContext.Provider>
   );

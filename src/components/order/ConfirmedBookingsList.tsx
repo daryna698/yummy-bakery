@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import {
   formatDisplayDate,
   getDeliveryLabel,
@@ -10,7 +11,7 @@ interface ConfirmedBookingsListProps {
   bookings: BookingRecord[];
 }
 
-export function ConfirmedBookingsList({
+export const ConfirmedBookingsList = memo(function ConfirmedBookingsList({
   bookings,
 }: ConfirmedBookingsListProps) {
   return (
@@ -39,4 +40,4 @@ export function ConfirmedBookingsList({
       </ul>
     </section>
   );
-}
+});

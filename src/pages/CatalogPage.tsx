@@ -1,14 +1,15 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
 import { fetchDesserts } from '../api/bakeryApi';
 import { queryKeys } from '../api/queryKeys';
-import { DessertCard } from '../components/DessertCard';
+import { CatalogDessertCard } from '../components/desserts/CatalogDessertCard';
 import { CatalogFilters } from '../components/desserts/CatalogFilters';
 import { LoadingState } from '../components/ui/LoadingState';
 import { StatusBanner } from '../components/ui/StatusBanner';
-import type { DessertCategory } from '../data/desserts';
+import type { Dessert, DessertCategory } from '../data/desserts';
 import { useOrderStore } from '../store/useOrderStore';
+
+const EMPTY_DESSERTS: Dessert[] = [];
 
 export function CatalogPage() {
   const addItem = useOrderStore((state) => state.addItem);
@@ -20,7 +21,7 @@ export function CatalogPage() {
     queryFn: ({ signal }) => fetchDesserts(signal),
   });
 
-  const desserts = data ?? [];
+  const desserts = data ?? EMPTY_DESSERTS;
   const showLoading = isPending || (isFetching && isError);
   const showError = !showLoading && isError;
   const errorMessage =
@@ -28,20 +29,23 @@ export function CatalogPage() {
       ? error.message
       : 'Сталася помилка під час завантаження каталогу.';
 
-  function handleResetFilters() {
+  const handleResetFilters = useCallback(() => {
     setSearch('');
     setCategory('all');
-  }
+  }, []);
 
-  const filteredDesserts = desserts.filter((item) => {
-    const matchesCategory = category === 'all' || item.category === category;
+  const filteredDesserts = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      item.title.toLowerCase().includes(query) ||
-      item.flavors?.some((f) => f.toLowerCase().includes(query));
-    return matchesCategory && matchesSearch;
-  });
+
+    return desserts.filter((item) => {
+      const matchesCategory = category === 'all' || item.category === category;
+      const matchesSearch =
+        !query ||
+        item.title.toLowerCase().includes(query) ||
+        item.flavors?.some((f) => f.toLowerCase().includes(query));
+      return matchesCategory && matchesSearch;
+    });
+  }, [desserts, category, search]);
 
   return (
     <main id="main-content" tabIndex={-1} className="container">
@@ -101,20 +105,11 @@ export function CatalogPage() {
       {!showLoading && !showError && filteredDesserts.length > 0 && (
         <section className="grid" aria-label="Каталог виробів">
           {filteredDesserts.map((dessert) => (
-            <DessertCard key={dessert.id} dessert={dessert}>
-              <div>
-                <DessertCard.Image />
-                <DessertCard.Body />
-                <DessertCard.Flavors />
-              </div>
-
-              <DessertCard.Actions>
-                <DessertCard.Picker onAdd={addItem} />
-                <Link to={`/desserts/${dessert.id}`} className="btn-secondary">
-                  Детальніше про виріб
-                </Link>
-              </DessertCard.Actions>
-            </DessertCard>
+            <CatalogDessertCard
+              key={dessert.id}
+              dessert={dessert}
+              onAdd={addItem}
+            />
           ))}
         </section>
       )}

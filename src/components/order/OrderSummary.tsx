@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { SelectedItem } from '../../types/order';
 
 interface OrderSummaryProps {
@@ -6,7 +7,7 @@ interface OrderSummaryProps {
   onRemoveItem: (key: string) => void;
 }
 
-export function OrderSummary({
+export const OrderSummary = memo(function OrderSummary({
   items,
   totalPrice,
   onRemoveItem,
@@ -34,4 +35,4 @@ export function OrderSummary({
       <p className="order-total">Разом: {totalPrice} грн</p>
     </section>
   );
-}
+});
