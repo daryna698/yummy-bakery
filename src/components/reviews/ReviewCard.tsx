@@ -18,6 +18,7 @@ export const ReviewCard = memo(function ReviewCard({
           <h2 className="review-author">{review.authorName}</h2>
           <span
             className="review-stars"
+            role="img"
             aria-label={`Оцінка: ${review.rating} з 5`}
           >
             <span aria-hidden="true">

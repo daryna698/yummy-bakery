@@ -4,6 +4,22 @@
 
 Проєкт виконано у фірмовій світло-блакитній і графітовій палітрі (`#D7EFFA`, `#F2F9FD`, `#111827`).
 
+- **GitHub репозиторій:** https://github.com/daryna698/yummy-bakery
+- **Демо (Vercel):** https://yummy-bakery.vercel.app/
+- **Рівень:** **A (93)**
+
+---
+
+## Короткий підсумок
+
+Реалізовано клієнтський SPA-застосунок для **Yummy Bakery**, який охоплює весь шлях клієнта від вибору десерту до бронювання дати й публікації відгуку:
+
+- каталог із 8 різдвяних позицій, живий пошук за назвою і смаками, фільтр за категоріями, окрема сторінка виробу та сторінка 404;
+- спільний клієнтський стан у `Zustand` (із синхронізацією в `localStorage`) та серверний стан у `TanStack Query` (кешування, `AbortSignal`, мутації та інвалідація кешу);
+- оформлення замовлення (`React Hook Form + Zod`) з урахуванням реальних правил пекарні: замовлення через Telegram/Viber, самовивіз або доставка таксі з умовною валідацією адреси, слоти видачі, варіанти оплати та ліміт до 3 замовлень на день із підбором найближчих вільних дат;
+- 4 реальні відгуки клієнтів з Instagram (з відповідями кондитерки), автоматичний підрахунок середньої оцінки та форма додавання нового відгуку;
+- модульна компонентна архітектура з патерном **Compound Components** (`DessertCard`), оптимізація рендерів (`React.memo`, `useMemo`, `useCallback`, `React.lazy` + `Suspense`), доступність (a11y) і деплой SPA на Vercel.
+
 ---
 
 ## Основний функціонал
@@ -19,7 +35,7 @@
   - Кошик із видаленням позицій і автоматичним підрахунком суми (лічильник у шапці й `document.title` оновлюються автоматично).
   - Актуальні умови замовлення, видачі та доставки:
     - Замовлення оформлюються через особисті повідомлення, Telegram або Viber (**+380 (68) 316-51-94**) — **по телефону замовлення не приймаються**.
-    - Спосіб отримання: **самовивіз (с. Рясне-Руське)** або **доставка таксі** (поле адреси/району з’являється й валідується лише для доставки таксі).
+    - Спосіб отримання: **самовивіз (с. Рясне-Руське)** або **доставка таксі**
     - Час видачі: **10:00–12:00** та **18:00–21:00**.
     - Оплата: **завдаток** або **повна оплата**.
     - Фірмове упакування.
@@ -27,9 +43,8 @@
     - На заповнену дату (`24.12.2026`, `31.12.2026` задані як заповнені для демонстрації) відправка блокується без `POST`-запиту, відображається відмова та кнопки вибору найближчих вільних дат.
     - На вільну дату надсилається `POST`-запит, повертається підтвердження з номером `YB-...`, оновлюється лічильник зайнятості дати, кошик очищується, а заявка зберігається в історії.
 - **Відгуки (`/reviews`)**
-  - Відображення 4 реальних відгуків клієнтів з Instagram (із відповідями кондитерки) та автоматичним підрахунком середньої оцінки.
+  - Відображення 4 реальних відгуків клієнтів з Instagram та автоматичним підрахунком середньої оцінки.
   - Форма публікації нового відгуку з валідацією (`React Hook Form + Zod`) та `POST`-запитом.
-- **Сторінка 404 (`*`)** — інформативне повідомлення й повернення до каталогу.
 
 ---
 
@@ -49,31 +64,83 @@
 
 ## Архітектура та Mermaid-діаграми
 
-### 1. Архітектура застосунку та потоки даних
+### 1. Діаграма потоку даних і стану
 
 ```mermaid
 flowchart TD
-  App["App (BrowserRouter + Suspense)"] --> Header["Header (Zustand: items.length)"]
-  App --> Footer["Footer"]
-  App --> Catalog["CatalogPage (/)"]
-  App --> Details["DessertDetailsPage (/desserts/:id, lazy)"]
-  App --> Order["OrderPage (/order, lazy)"]
-  App --> Reviews["ReviewsPage (/reviews, lazy)"]
+  subgraph StoreBlock["Глобальний стан (Zustand + persist)"]
+    Store["useOrderStore<br/>items, bookings, bookedDates, reviews"]
+    LS["localStorage<br/>ключ: yummy_bakery_store"]
+  end
 
-  Catalog --> TQ["TanStack Query (useQuery)"]
-  Details --> TQ
-  Order --> Mut["TanStack Query (useMutation)"]
-  Reviews --> Mut
+  subgraph ServerBlock["Серверний стан (TanStack Query + API)"]
+    TQCache["QueryClient кеш<br/>desserts (каталог), dessert(id) (виріб)"]
+    TQMut["useMutation<br/>submitBooking, submitReview"]
+    API["bakeryApi.ts<br/>fetch + isAbortError"]
+    Server["REST API<br/>VITE_API_URL / JSONPlaceholder"]
+  end
 
-  TQ --> API["bakeryApi.ts (fetch + AbortSignal)"]
-  Mut --> API
-  API --> Server["REST API (VITE_API_URL / JSONPlaceholder)"]
+  subgraph PagesBlock["Сторінки та локальний стан"]
+    Catalog["CatalogPage (/)<br/>локальний стан: search, category"]
+    Details["DessertDetailsPage (/desserts/:id)<br/>useParams: id"]
+    Order["OrderPage (/order)<br/>локальний стан: notification + RHF"]
+    Reviews["ReviewsPage (/reviews)"]
+    DateHook["useDateAvailability"]
+  end
 
-  Catalog --> Store["useOrderStore (Zustand + persist)"]
-  Details --> Store
-  Order --> Store
-  Reviews --> Store
-  Store --> LS["localStorage (yummy_bakery_store)"]
+  subgraph ComponentsBlock["Компоненти та локальний стан UI"]
+    Header["Header"]
+    CatalogFilters["CatalogFilters"]
+    CatalogCard["CatalogDessertCard (React.memo)"]
+    DessertCard["DessertCard (Compound + Context)"]
+    OptionPicker["DessertOptionPicker<br/>локальний стан: selectedOptionId"]
+    OrderConditions["OrderConditions (React.memo)"]
+    OrderSummary["OrderSummary (React.memo)"]
+    BookingForm["BookingForm (RHF)"]
+    BookingNotif["BookingNotification"]
+    ConfirmedList["ConfirmedBookingsList (React.memo)"]
+    ReviewList["ReviewList"]
+    ReviewCard["ReviewCard (React.memo)"]
+    ReviewForm["ReviewForm<br/>локальний стан: status + RHF"]
+  end
+
+  Store <-->|"persist: читання і запис стану"| LS
+  Store -->|"селектор items.length"| Header
+  Store -->|"items, bookings, bookedDates"| Order
+  Store -->|"bookedDates"| DateHook
+  Store -->|"reviews"| Reviews
+
+  Catalog -->|"дія addItem"| Store
+  Details -->|"дія addItem"| Store
+  Order -->|"дії removeItem, confirmBooking"| Store
+  ReviewForm -->|"дія addReview"| Store
+
+  TQCache -->|"useQuery: кеш каталогу"| Catalog
+  TQCache -->|"useQuery: кеш виробу за id"| Details
+  Order -->|"mutate: payload бронювання"| TQMut
+  ReviewForm -->|"mutate: payload відгуку"| TQMut
+  TQMut -->|"onSuccess: invalidateQueries desserts"| TQCache
+  TQCache -->|"GET + AbortSignal"| API
+  TQMut -->|"POST"| API
+  API <-->|"HTTP JSON"| Server
+
+  Catalog -->|"props: search, category, onSearchChange, onCategoryChange"| CatalogFilters
+  Catalog -->|"props: dessert, onAdd (addItem)"| CatalogCard
+  CatalogCard -->|"props: dessert, children"| DessertCard
+  Details -->|"props: dessert, className, children (Picker: layout='row')"| DessertCard
+  DessertCard -->|"context: dessert; props: onAdd, layout"| OptionPicker
+
+  Order -->|"watchedDate"| DateHook
+  DateHook -->|"availability: status, message, suggestedDates"| Order
+  Order -->|"рендер секції (без props)"| OrderConditions
+  Order -->|"props: items, totalPrice, onRemoveItem"| OrderSummary
+  Order -->|"props: register, errors, isSubmitting, availability, deliveryMethod, busyDates, totalPrice, onSubmit, onPickSuggestedDate"| BookingForm
+  Order -->|"props: notification, onPickDate"| BookingNotif
+  Order -->|"props: bookings"| ConfirmedList
+
+  Reviews -->|"props: reviews"| ReviewList
+  ReviewList -->|"props: review"| ReviewCard
+  Reviews -->|"рендер форми (без props)"| ReviewForm
 ```
 
 ### 2. Сценарій валідації та бронювання дати
@@ -113,14 +180,14 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-  Card["DessertCard (Compound Component + Context)"] --> Img["DessertCard.Image"]
-  Card --> Body["DessertCard.Body"]
-  Card --> Flav["DessertCard.Flavors"]
-  Card --> Pick["DessertCard.Picker"]
-  Card --> Act["DessertCard.Actions"]
+  Card["DessertCard (Compound Component + Context)"] -->|"context: dessert"| Img["DessertCard.Image"]
+  Card -->|"context: dessert"| Body["DessertCard.Body"]
+  Card -->|"context: dessert"| Flav["DessertCard.Flavors"]
+  Card -->|"context: dessert; props: onAdd, layout"| Pick["DessertCard.Picker"]
+  Card -->|"children"| Act["DessertCard.Actions"]
 
-  CatalogItem["CatalogDessertCard (React.memo)"] --> Card
-  DetailsPage["DessertDetailsPage"] --> Card
+  CatalogItem["CatalogDessertCard (React.memo)"] -->|"props: dessert, children"| Card
+  DetailsPage["DessertDetailsPage"] -->|"props: dessert, className, children"| Card
 ```
 
 ---
@@ -178,6 +245,7 @@ src/
   - `lang="uk"` у `index.html`, семантичні лендмарки `<header>`, `<nav>`, `<main id="main-content">`, `<footer>`.
   - Посилання пропуску навігації (`.skip-link`) та видимий `:focus-visible` для навігації з клавіатури.
   - Строга ієрархія заголовків (`h1` на кожній сторінці → `h2` для секцій), зв’язок полів із підказками та помилками через `htmlFor`, `aria-invalid`, `aria-describedby` і `role="alert"`.
+  - Оцінки зірочками в `ReviewCard` мають `role="img"` та `aria-label` на зовнішньому `<span>` (візуальні символи сховані через `aria-hidden="true"`), що усуває порушення `aria-prohibited-attr` у `axe DevTools` і дозволяє скрінрідеру озвучувати оцінку.
   - Підібраний контраст для кнопок, помилок, плейсхолдерів та оцінок зірочками.
 - **Оптимізація рендерів:**
   - `React.memo` для `CatalogDessertCard`, `OrderConditions`, `OrderSummary`, `ConfirmedBookingsList` та `ReviewCard`.
@@ -204,7 +272,6 @@ npm run dev
 | :--------------------- | :----------------------------------------------------- |
 | `npm run dev`          | Локальний сервер розробки Vite                         |
 | `npm run build`        | Перевірка типів (`tsc -b`) і продакшн-збірка в `dist/` |
-| `npm run preview`      | Локальний перегляд зібраного бандлу                    |
 | `npm run lint`         | Перевірка коду через ESLint                            |
 | `npm run format`       | Автоформатування файлів через Prettier                 |
 | `npm run format:check` | Перевірка форматування без перезапису файлів           |
@@ -213,10 +280,17 @@ npm run dev
 
 ## Деплой
 
-Для коректної роботи SPA-маршрутів на **Vercel** у корені додано `vercel.json` із перенаправленням усіх шляхів на `/index.html`, щоб прямий перехід або оновлення сторінок `/desserts/:id`, `/order`, `/reviews` не повертали 404.
+Застосунок задеплоєно на **Vercel**: https://yummy-bakery.vercel.app/.
+
+Для коректної роботи SPA-маршрутів у корені проєкту додано `vercel.json` із перенаправленням усіх шляхів на `/index.html`, щоб прямий перехід або оновлення сторінок `/desserts/:id`, `/order`, `/reviews` не повертали 404.
 
 ---
 
 ## Використання AI
 
-Під час розробки AI використовувався як асистент для структурування етапів роботи, рефакторингу повторюваної розмітки в модульні компоненти, налаштування `Zustand`, `TanStack Query`, `React Hook Form + Zod`, діагностики помилок `TypeScript`/`ESLint` та оформлення документації й Mermaid-діаграм.
+- **Інструмент:** **Gemini** (Plus).
+- **Для чого використовувався:**
+  - планування етапів розробки та рефакторинг повторюваного JSX у модульні UI- й доменні компоненти;
+  - міграція глобального стану на `Zustand` (`persist`) і серверних запитів на `TanStack Query` (`useQuery`, `useMutation`, інвалідація кешу);
+  - налаштування валідації форм (`React Hook Form + Zod`, умовне правило `superRefine` для доставки таксі).
+  - підготовка структури `README.md` і `Mermaid`-діаграм.
